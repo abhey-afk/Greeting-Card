@@ -1,35 +1,70 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ArrowLeft, Sparkles, Heart, RotateCcw, Moon, Pause, Play } from 'lucide-react';
+import { ArrowLeft, Sparkles, Moon, Pause, Play } from 'lucide-react';
 import { greetingConfig as c } from './config/greeting';
-import Envelope from './components/Envelope';
 import Atmosphere from './components/Atmosphere';
 import SceneDecor from './components/SceneDecor';
-const WishCards=lazy(()=>import('./components/WishCards'));
-const labels=['The invitation','A little thought','Only for you','The letter','Three wishes','New beginnings','One last thing'];
-function LetterByLetter({text,paused}:{text:string;paused:boolean}){const preference=useReducedMotion();const reduced=preference||paused;return <span aria-label={text}>{text.split('').map((char,i)=><motion.span aria-hidden="true" key={i} initial={{opacity:reduced?1:0}} animate={{opacity:1}} transition={{delay:reduced?0:i*.035}}>{char}</motion.span>)}</span>}
-export default function App(){
- const [scene,setScene]=useState(0),[opening,setOpening]=useState(false),[paused,setPaused]=useState(false),[count,setCount]=useState<number|null>(null);
- const reduced=useReducedMotion(),timer=useRef<ReturnType<typeof setTimeout>|null>(null),heading=useRef<HTMLHeadingElement>(null),initial=useRef(true);
- useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current)},[]);
- useEffect(()=>{if(initial.current){initial.current=false;return;}window.scrollTo({top:0,behavior:'instant'});const id=setTimeout(()=>heading.current?.focus(),850);return()=>clearTimeout(id)},[scene]);
- useEffect(()=>{if(count===null)return;if(count===0){setCount(null);setScene(5);return;}const id=setTimeout(()=>setCount(count-1),reduced?150:850);return()=>clearTimeout(id)},[count,reduced]);
- const next=()=>setScene(s=>Math.min(6,s+1));
- const open=()=>{if(opening)return;setOpening(true);timer.current=setTimeout(()=>{setOpening(false);setScene(1)},reduced?0:1200)};
- const replay=()=>{if(timer.current)clearTimeout(timer.current);setCount(null);setOpening(false);setScene(0)};
- const button=(text:string,action=next)=><button className="primary-button" onClick={action}>{text}<ArrowRight size={17}/></button>;
- return <MotionConfig reducedMotion={paused?'always':'user'}><div className={'app '+(paused?'motion-paused':'')} data-scene={scene}>
-  <SceneDecor/><div className="ambient-glow" aria-hidden="true"/>{!paused&&<Atmosphere fireworks={scene===5}/>}
-  <header className="site-header"><a className="wordmark" href="#invitation" onClick={e=>{e.preventDefault();replay()}} aria-label="Midnight, return to invitation"><Sparkles size={19} strokeWidth={1}/>midnight<span className="wordmark-dot">.</span></a><div className="header-right"><span className="edition">A NEW YEAR NOTE <span>·</span> {c.year}</span><button className="icon-button" onClick={()=>setPaused(!paused)} aria-label={paused?'Resume animations':'Pause animations'} aria-pressed={paused}>{paused?<Play size={15}/>:<Pause size={15}/>}</button></div></header>
-  <main id="invitation"><AnimatePresence mode="wait"><motion.section key={scene} className={'scene scene-'+scene} initial={{opacity:0,y:reduced||paused?0:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduced||paused?0:-12}} transition={{duration:reduced||paused?0:.4}}>
-   {scene===0?<><div className="intro-copy"><p className="eyebrow"><span/> A MOMENT, JUST FOR YOU</p><h1 ref={heading} tabIndex={-1}>{c.introTitle[0]}<br/><em>{c.introTitle[1]}</em></h1><p className="description">{c.introDescription}</p><button className="primary-button" onClick={open} disabled={opening}>{opening?'Opening your surprise...':'Open Your Surprise'}<ArrowRight size={17}/></button><p className="quiet-note"><Heart size={12}/> {c.openingMessage}</p></div><Envelope open={opening} paused={paused}/><div className="intro-footnote"><span>NO GRAND GESTURES.</span><span>Just a small thing, made with a lot of heart.</span><span className="tiny-star">✦</span></div></>:
-   scene===1?<div className="center-content"><p className="eyebrow">A THOUGHT BEFORE MIDNIGHT</p><span className="small-ornament">✧</span><h1 ref={heading} tabIndex={-1}><LetterByLetter text={c.cinematicLines[0]} paused={paused}/></h1><motion.p className="serif-subtitle" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:reduced||paused?0:1.6,duration:.8}}>{c.cinematicLines[1]}</motion.p>{button('There’s more')}</div>:
-   scene===2?<div className="center-content name-content"><p className="eyebrow">{c.nameIntroduction}</p><div className="name-orbit" aria-hidden="true"/><h1 className="name-title" ref={heading} tabIndex={-1}>{c.herName}<span className="name-spark">✦</span></h1><p className="description">This little corner of the universe is yours tonight.</p>{button('A letter for you')}</div>:
-   scene===3?<div className="letter-layout"><div className="letter-side"><p className="eyebrow">WORDS FROM THE HEART</p><h1 ref={heading} tabIndex={-1}>A little note.<br/><em>A lot of warmth.</em></h1><p className="description">Some things are better<br/>said in a letter.</p><span className="letter-decoration" aria-hidden="true">✧</span></div><article className="letter-paper"><div className="paper-header"><span>A LETTER FOR YOU</span><Sparkles size={17}/><span>{c.year}</span></div><h2>Hey {c.herName},</h2>{c.letter.map((paragraph,i)=><motion.p key={i} initial={{opacity:0,y:reduced?0:8}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:reduced||paused?0:i*.12}}>{paragraph}</motion.p>)}<p className="signature-lead">{c.signatureLead}</p><p className="signature">{c.senderName}</p><Heart className="paper-heart" size={30} strokeWidth={1}/></article><div className="letter-next">{button('I have three wishes for you')}</div></div>:
-   scene===4?<div className="wishes-content"><p className="eyebrow">IF I COULD WISH YOU THREE THINGS</p><h1 ref={heading} tabIndex={-1}>A year full of <em>good things.</em></h1><p className="description">Tap each wish. Keep it close.</p><Suspense fallback={<p>Unwrapping your wishes…</p>}><WishCards/></Suspense>{count===null?button('Let’s welcome '+c.year,()=>setCount(3)):<p className="countdown" role="status" aria-live="polite">{count}</p>}</div>:
-   scene===5?<div className="center-content newyear-content"><p className="eyebrow">{c.newYearMessage}</p><h1 ref={heading} tabIndex={-1}><span className="hello">HELLO</span><span className="year">{c.year}</span></h1><p className="serif-subtitle">A fresh chapter. A thousand possibilities.</p><p className="description">May the best moments be the ones still to come.</p>{button('One last thing')}<span className="year-flourish" aria-hidden="true">✧</span></div>:
-   <div className="center-content final-content"><p className="eyebrow">{c.finalIntroduction}</p><div className="final-heart"><Heart size={50} strokeWidth={.7}/></div><h1 ref={heading} tabIndex={-1}>{c.finalMessage}</h1><p className="final-greeting">Happy New Year {c.year}, <em>{c.herName}.</em></p><button className="primary-button" onClick={replay}>Experience Again<RotateCcw size={16}/></button><p className="quiet-note">Made with a little extra love.</p></div>}
-  </motion.section></AnimatePresence></main>
-  <footer className="site-footer"><div className="footer-caption"><Moon size={12}/><span>A LITTLE MIDNIGHT MAGIC</span></div><div className="scene-progress" aria-label={'Chapter '+(scene+1)+' of 7: '+labels[scene]}>{labels.map((label,i)=><span key={label} className={i===scene?'active':i<scene?'complete':''}/>)}<span className="scene-count">0{scene+1} / 07</span></div><div className="footer-end">{scene>0?<button className="back-button" onClick={()=>{setCount(null);setScene(scene-1)}}><ArrowLeft size={13}/>Back</button>:<span>TAKE YOUR TIME. THIS IS YOUR MOMENT.</span>}</div></footer>
- </div></MotionConfig>
+import SceneManager from './components/SceneManager';
+import WorldGate from './components/WorldGate';
+import ExperienceLoader from './components/ExperienceLoader';
+
+const labels = ['The mystery', 'Enter the moment', 'Your name in light', 'The letter', 'Three wishes', 'New beginnings', 'One last thing'];
+export default function App() {
+  const [chapter, setChapter] = useState(0), [opening, setOpening] = useState(false), [paused, setPaused] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
+  const reduced = useReducedMotion(), quiet = Boolean(reduced || paused);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const app = useRef<HTMLDivElement>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const go = useCallback((target: number) => {
+    const destination = Math.max(0, Math.min(6, target));
+    if (destination === chapter) return;
+    setTransitioning(true);
+    setChapter(destination);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [chapter]);
+  const next = useCallback(() => go(chapter + 1), [chapter, go]);
+  const open = useCallback(() => {
+    if (opening) return;
+    setOpening(true);
+    timer.current = setTimeout(() => { setOpening(false); go(1); }, quiet ? 0 : 1800);
+  }, [opening, quiet, go]);
+  const replay = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    setOpening(false); go(0);
+  }, [go]);
+  useEffect(() => {
+    if (quiet || !matchMedia('(pointer: fine)').matches) return;
+    const target = app.current;
+    if (!target) return;
+    let frame = 0, x = 50, y = 50;
+    const move = (event: PointerEvent) => {
+      x = event.clientX / innerWidth * 100; y = event.clientY / innerHeight * 100;
+      if (!frame) frame = requestAnimationFrame(() => {
+        target.style.setProperty('--cursor-x', x + '%'); target.style.setProperty('--cursor-y', y + '%'); frame = 0;
+      });
+    };
+    target.addEventListener('pointermove', move);
+    return () => { target.removeEventListener('pointermove', move); cancelAnimationFrame(frame); };
+  }, [quiet]);
+  return <MotionConfig reducedMotion={quiet ? 'always' : 'user'}><div ref={app} className={'app cinema ' + (quiet ? 'motion-paused ' : '') + (opening ? 'opening ' : '')} data-scene={chapter}>
+    <ExperienceLoader /><SceneDecor /><WorldGate chapter={chapter} quiet={quiet} />
+    {!paused && <Atmosphere fireworks={chapter === 5} calm={chapter === 3 || chapter === 6} burst={opening} />}
+    <div className="cursor-light" aria-hidden="true" /><div className="opening-flash" aria-hidden="true" />
+    <header className="site-header">
+      <a className="wordmark" href="#invitation" onClick={event => { event.preventDefault(); replay(); }} aria-label="For you, return to invitation"><Sparkles size={19} strokeWidth={1} />for you<span className="wordmark-dot">.</span></a>
+      <div className="header-right"><span className="edition">A NEW YEAR NOTE <span>·</span> {c.year}</span>
+        <button className="icon-button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Resume animations' : 'Pause animations'} aria-pressed={paused}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>
+      </div>
+    </header>
+    <main id="invitation"><AnimatePresence mode="wait">
+      <motion.div key={chapter} className="chapter-shell" inert={transitioning} initial="initial" animate="enter" exit="exit" variants={{ initial: { opacity: 0 }, enter: { opacity: 1 }, exit: { opacity: 0 } }} onAnimationComplete={phase => { if (phase === 'enter') setTransitioning(false); }} transition={{ duration: quiet ? 0 : .35 }}>
+        <SceneManager chapter={chapter} quiet={quiet} next={chapter === 0 ? open : next} opening={opening} replay={replay} />
+      </motion.div>
+    </AnimatePresence></main>
+    <footer className="site-footer"><div className="footer-caption"><Moon size={12} /><span>A LITTLE NEW YEAR MAGIC</span></div>
+      <div className="scene-progress" aria-label={'Chapter ' + (chapter + 1) + ' of 7: ' + labels[chapter]}>{labels.map((label, i) => <span key={label} className={i === chapter ? 'active' : i < chapter ? 'complete' : ''} />)}<span className="scene-count">0{chapter + 1} / 07</span></div>
+      <div className="footer-end">{chapter > 0 ? <button className="back-button" onClick={() => go(chapter - 1)}><ArrowLeft size={13} />Back</button> : <span>TAKE YOUR TIME. THIS IS YOUR MOMENT.</span>}</div>
+    </footer>
+  </div></MotionConfig>;
 }

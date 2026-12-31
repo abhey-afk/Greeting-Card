@@ -18,7 +18,7 @@ The shortcut opens http://127.0.0.1:5177. The standard dev command prints its ow
 
 Edit **src/config/greeting.ts**:
 
-- `herName`: recipient's name (currently "Someone special").
+- `herName`: recipient's name.
 - `senderName`: your name/signature.
 - `year`: greeting year.
 - `letter`: the four letter paragraphs.

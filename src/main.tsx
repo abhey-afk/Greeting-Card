@@ -7,5 +7,6 @@ import '@fontsource/manrope/400.css';
 import '@fontsource/manrope/500.css';
 import './styles/index.css';
 import './styles/romance.css';
+import './styles/cinematic.css';
 import App from './App';
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

@@ -21,7 +21,7 @@ for (const width of [360,375,390,430,768,1440]) {
   await check(1);
   await page.getByRole('button',{name:'There’s more'}).click();await check(2);
   await page.getByRole('button',{name:'A letter for you'}).click();await check(3);
-  await expect(page.getByRole('article')).toContainText('Someone special');
+  await expect(page.getByRole('article')).toContainText('Mehak');
   await page.screenshot({path:'test-results/letter-'+width+'.png',fullPage:true});
   await page.getByRole('button',{name:'I have three wishes for you'}).click();await check(4);
   for(const title of ['Happiness','Success','Peace']){
@@ -30,7 +30,7 @@ for (const width of [360,375,390,430,768,1440]) {
    await card.click();await expect(card).toHaveAttribute('aria-expanded','false');
    await card.click();await expect(card).toHaveAttribute('aria-expanded','true');
   }
-  await page.getByRole('button',{name:'Let’s welcome 2027'}).click();
+  await page.getByRole('button',{name:'Step into 2027'}).click();
   await expect(page.getByRole('status')).toBeVisible();await check(5);
   await page.waitForTimeout(1200);
   await page.screenshot({path:'test-results/fireworks-'+width+'.png',fullPage:true});
@@ -42,7 +42,7 @@ for (const width of [360,375,390,430,768,1440]) {
   await page.getByRole('button',{name:'Pause animations'}).click();
   await expect(page.locator('canvas')).toHaveCount(0);
   await page.getByRole('button',{name:'Resume animations'}).click();
-  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect.poll(async () => page.locator('canvas').count()).toBeGreaterThan(0);
   expect(errors).toEqual([]);
  });
 }
@@ -59,6 +59,6 @@ test('reduced motion, keyboard, fallback and cancellation',async({page})=>{
  await page.getByRole('link').click();await expect(page.locator('.app')).toHaveAttribute('data-scene','0');
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.getByRole('button',{name:'Open Your Surprise'}).click();
- await page.getByRole('link').click();await page.waitForTimeout(1500);
+ await page.getByRole('link').click();await page.waitForTimeout(2100);
  await expect(page.locator('.app')).toHaveAttribute('data-scene','0');
 });
