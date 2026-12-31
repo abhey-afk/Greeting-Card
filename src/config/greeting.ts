@@ -13,12 +13,13 @@ export const greetingConfig = {
   nameIntroduction: `${senderName} made this only for...`,
   nameMessage: "Out of the whole universe, I'd still pick you.",
   letter: [
-    "As one year turns into another, I wanted to tell you this myself: you make ordinary moments feel special. And yes, I notice. Every single time.",
-    "I hope 2027 brings you endless reasons to smile, beautiful opportunities, peaceful days, and everything your heart has been wishing for. I'd just like to be the reason behind a few of those smiles. Okay, most of them.",
-    "Keep shining, and keep being you. The whole world can admire you, I don't mind. (I mind a little.) Just save your best smile for me.",
-    `Happy New Year 2027, ${herName}. The year is new. My favourite is still you.`
+    "Happy New Year! ❤️",
+    "Ek aur saal aa gaya tumhe metro mein pareshan karne ka, bina matlab ke messages bhejne ka aur tumhara dimaag khane ka. 😂",
+    "Bas 2027 mein bhi apne snaps bhejte rehna, haan thoda exclusive treatment mujhe milna chahiye. Aur please Instagram pe bhoot wali reels se thoda break lena. 👻",
+    "Baaki, hamesha khush rehna, haste rehna aur aisi hi rehna. I hope this year brings you everything you wish for.",
+    "Aur haan, mujhse chutkaara milna mushkil hai. 😂❤️"
   ],
-  signatureLead: "Yours, and only a little possessive,",
+  signatureLead: "",
   wishes: [
     { label: "Happiness", title: "2027 Happiness Subscription ✨", message: "Unlimited smiles, good news, and beautiful little moments. I'm claiming credit for most of them. No expiry date.", spark: "Premium plan. I checked. Nobody can cancel it." },
     { label: "Success", title: "Main Character Energy: 2027 🚀", message: "May everything you've been working for turn into something you celebrate. The front-row seat is mine. Already booked.", spark: "Achievement unlocked. More achievements loading." },

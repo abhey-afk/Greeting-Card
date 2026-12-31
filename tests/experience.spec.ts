@@ -36,7 +36,7 @@ for (const width of [360, 375, 390, 430, 768, 1440]) {
     await expect(page.locator('.letter-paragraph').last()).toHaveCSS('opacity', '1');
     await expect(button(page, 'Read all')).toHaveCount(0);
     await expect(page.getByRole('article')).toContainText('Hey Mehak');
-    await expect(page.locator('.signature')).toHaveText('Akash');
+    await expect(page.locator('.signature')).toHaveText('– Akash');
     await button(page, 'I have three wishes for you').click(); await check('wishes');
     for (const label of ['Happiness', 'Success', 'Peace']) {
       const card = button(page, new RegExp('· ' + label));

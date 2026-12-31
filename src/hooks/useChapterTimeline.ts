@@ -34,7 +34,7 @@ export default function useChapterTimeline(chapter: SceneId, quiet: boolean, ski
           .fromTo('.letter-paper', { clipPath: 'inset(-5% -10% 68% -10%)' }, { clipPath: 'inset(-5% -10% -10% -10%)', duration: 1.5, ease: 'power2.inOut' }, .45)
           .from('.paper-crease', { opacity: 1, duration: 1.8, stagger: .15 }, .5)
           .from('.letter-paragraph', { opacity: 0, y: 14, duration: .8, stagger: .55 }, 1.35)
-          .from('.signature-lead', { opacity: 0, duration: .5 }, '-=.2')
+          .from(gsap.utils.toArray('.signature-lead'), { opacity: 0, duration: .5 }, '-=.2')
           .fromTo('.signature', { clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% -5% -20% 0)', duration: 1.1, ease: 'power1.inOut' });
       }
       if (chapter === 'wishes') timeline.from('.wish-entry', { y: 60, rotateY: -18, opacity: 0, duration: 1.1, stagger: .18 }, .2);

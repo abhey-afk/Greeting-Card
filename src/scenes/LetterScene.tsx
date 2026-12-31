@@ -27,7 +27,7 @@ export default function LetterScene({ next, quiet, skip, requestSkip }: ScenePro
       <div className="paper-header"><span>A LETTER FOR {c.herName.toUpperCase()}</span><Sparkles size={17} /><span>{c.year}</span></div>
       <h2>Hey {c.herName},</h2>
       {c.letter.map((paragraph, i) => <p className="letter-paragraph" key={i}>{paragraph}</p>)}
-      <p className="signature-lead">{c.signatureLead}</p><p className="signature">{c.senderName}</p>
+      {c.signatureLead && <p className="signature-lead">{c.signatureLead}</p>}<p className="signature">– {c.senderName}</p>
       <Heart className="paper-heart" size={30} strokeWidth={1} />
     </article></div>
     <div className="letter-next"><SparkSays mood="hide" size={84} text={c.letterSpark} /><ChapterButton onClick={next}>I have three wishes for you</ChapterButton></div>
