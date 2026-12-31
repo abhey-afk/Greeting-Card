@@ -15,7 +15,7 @@ export default function WishesScene({ next, quiet }: SceneProps) {
     <h1 tabIndex={-1}><CinematicText text="A year full of" /> <em><CinematicText text="good things." /></em></h1>
     <p className="description chapter-detail">Three little wishes. Tap a card to unwrap it.</p>
     <WishCards quiet={quiet} onOpen={setLast} />
-    <SparkSays className="wishes-spark" size={92} mood={last === null ? 'idle' : moods[last]} text={last === null ? 'Go on. They don’t bite.' : c.wishes[last].spark} />
+    <SparkSays className="wishes-spark" size={92} mood={last === null ? 'idle' : moods[last]} text={last === null ? `Go on, ${c.herName}. They don’t bite.` : c.wishes[last].spark} />
     <ChapterButton onClick={next}>One tiny mission</ChapterButton>
   </div>;
 }

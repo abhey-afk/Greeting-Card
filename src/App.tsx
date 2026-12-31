@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, FastForward, Pause, Play, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { greetingConfig as c } from './config/greeting';
 import Atmosphere from './components/Atmosphere';
 import SceneDecor from './components/SceneDecor';
 import SceneManager from './components/SceneManager';
@@ -83,7 +84,7 @@ export default function App() {
     <div className="cursor-light" aria-hidden="true" /><div className="opening-flash" aria-hidden="true" />
     {!quiet && index > 0 && <div className="scene-sweep" key={'sweep-' + index} aria-hidden="true" />}
     <header className="site-header">
-      <a className="wordmark" href="#invitation" onClick={event => { event.preventDefault(); replay(); }} aria-label="For you, return to the beginning"><Sparkles size={19} strokeWidth={1} />for you<span className="wordmark-dot">.</span></a>
+      <a className="wordmark" href="#invitation" onClick={event => { event.preventDefault(); replay(); }} aria-label={'For ' + c.herName + ', return to the beginning'}><Sparkles size={19} strokeWidth={1} />for {c.herName}<span className="wordmark-dot">.</span></a>
       <div className="header-right">
         {busy && !quiet && <button className="skip-button" onClick={requestSkip}>Skip<FastForward size={13} /><span className="sr-only"> animation</span></button>}
         <button className="icon-button" onClick={toggleSound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'} aria-pressed={sound}>{sound ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>

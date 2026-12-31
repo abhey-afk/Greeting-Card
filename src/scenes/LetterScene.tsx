@@ -24,7 +24,7 @@ export default function LetterScene({ next, quiet, skip, requestSkip }: ScenePro
     <div className="letter-sheet"><div className="read-all">{!complete && <button className="secondary-button" onClick={requestSkip}>Read all</button>}</div>
     <article className="letter-paper">
       <span className="paper-crease crease-one" aria-hidden="true" /><span className="paper-crease crease-two" aria-hidden="true" />
-      <div className="paper-header"><span>A LETTER FOR YOU</span><Sparkles size={17} /><span>{c.year}</span></div>
+      <div className="paper-header"><span>A LETTER FOR {c.herName.toUpperCase()}</span><Sparkles size={17} /><span>{c.year}</span></div>
       <h2>Hey {c.herName},</h2>
       {c.letter.map((paragraph, i) => <p className="letter-paragraph" key={i}>{paragraph}</p>)}
       <p className="signature-lead">{c.signatureLead}</p><p className="signature">{c.senderName}</p>

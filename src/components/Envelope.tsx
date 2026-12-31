@@ -1,6 +1,7 @@
 import { motion, useReducedMotion, useMotionValue, useSpring } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
 import type { PointerEvent } from 'react';
+import { greetingConfig as c } from '../config/greeting';
 
 export default function Envelope({ open, paused }: { open: boolean; paused: boolean }) {
   const preference = useReducedMotion();
@@ -27,7 +28,7 @@ export default function Envelope({ open, paused }: { open: boolean; paused: bool
       <span className="orbit-star star-two">✧</span>
       <span className="orbit-star star-three">✦</span>
       <div className="floating-note note-one"><Sparkles size={14} /><span>a little magic inside</span></div>
-      <div className="floating-note note-two"><Heart size={13} /><span>made just for you</span></div>
+      <div className="floating-note note-two"><Heart size={13} /><span>made just for {c.herName}</span></div>
       <span className="floating-heart heart-one">♡</span>
       <span className="floating-heart heart-two">♡</span>
       <motion.div className="gift-tilt" style={{ rotateX: reduced ? 0 : rotateX, rotateY: reduced ? 0 : rotateY }}>
@@ -38,7 +39,7 @@ export default function Envelope({ open, paused }: { open: boolean; paused: bool
           <motion.div className="envelope-note"
             animate={{ y: open ? -115 : -12, opacity: open ? 1 : .9, rotateX: open ? [-55, 8, 0] : 0 }}
             transition={{ duration: reduced ? 0 : .85, delay: reduced ? 0 : .25 }}>
-            <span>just for you</span><Heart size={22} strokeWidth={1} />
+            <span>for {c.herName}</span><Heart size={22} strokeWidth={1} />
           </motion.div>
           <div className="envelope-front"><span className="envelope-emboss">a little love, enclosed.</span></div>
           <motion.div className="envelope-flap" animate={{ rotateX: open ? 180 : 0 }} transition={{ duration: reduced ? 0 : .6 }} />

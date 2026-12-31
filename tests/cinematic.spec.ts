@@ -51,7 +51,7 @@ test('lite mode and motion pause retain readable content', async ({ page }) => {
   await page.goto('/?quality=lite');
   await button(page, 'Pause animations').click();
   await expect(page.locator('canvas')).toHaveCount(0);
-  await expect(page.getByText('Wait... did I open the right surprise?')).toBeVisible();
+  await expect(page.getByText("Akash said: only for Mehak. That's you, right?")).toBeVisible();
   await walkTo(page, 'name');
   await expect(page.locator('.kinetic-letter').first()).toHaveCSS('opacity', '1');
   await button(page, 'Resume animations').click();
@@ -90,7 +90,7 @@ test('easter eggs, sound and sharing respond', async ({ page }) => {
   }
   for (const name of ['Keep going', 'Continue', 'A letter for you', 'I have three wishes for you', 'One tiny mission', 'Skip the mission', 'One last thing']) await button(page, name).click({ timeout: 12000 });
   for (let i = 0; i < 3; i++) await button(page, 'A glowing heart').click();
-  await expect(page.getByText("Secret unlocked: You're awesome.")).toBeVisible();
+  await expect(page.getByText("Secret unlocked: this one was always yours, Mehak.")).toBeVisible();
   await button(page, 'Share this surprise').click();
   await expect(page.getByText('Link copied. Pass the magic on.')).toBeVisible();
   const copied = await page.evaluate(() => (window as unknown as { copied: string }).copied);

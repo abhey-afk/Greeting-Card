@@ -20,7 +20,7 @@ for (const width of [360, 375, 390, 430, 768, 1440]) {
     await check('hello');
     await expect(page.locator('img,audio,video')).toHaveCount(0);
     await button(page, "I'M TOO COOL FOR THIS 😎").click();
-    await expect(page.getByText("Understandable. I'll pretend that didn't hurt.")).toBeVisible();
+    await expect(page.getByText("Understandable. Akash will pretend that didn't hurt.")).toBeVisible();
     await button(page, 'FINE, SHOW ME ANYWAY').click(); await check('envelope');
     await button(page, 'Open Your Surprise').click();
     await expect(button(page, 'Opening your surprise...')).toBeDisabled();
