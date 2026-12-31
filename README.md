@@ -48,8 +48,10 @@ src/
   components/
     Envelope.tsx              Layered wax-seal envelope
     Atmosphere.tsx            Canvas stars/fireworks and CSS petals
+    SceneDecor.tsx            Original botanical SVG and ambient lighting
     WishCards.tsx             Lazy-loaded interactive cards
   styles/index.css            Responsive visual system
+  styles/romance.css          Romantic colors and motion details
 public/favicon.svg            Original SVG mark
 tests/experience.spec.ts       Full browser journeys
 playwright.config.ts

@@ -4,6 +4,7 @@ import { ArrowRight, ArrowLeft, Sparkles, Heart, RotateCcw, Moon, Pause, Play } 
 import { greetingConfig as c } from './config/greeting';
 import Envelope from './components/Envelope';
 import Atmosphere from './components/Atmosphere';
+import SceneDecor from './components/SceneDecor';
 const WishCards=lazy(()=>import('./components/WishCards'));
 const labels=['The invitation','A little thought','Only for you','The letter','Three wishes','New beginnings','One last thing'];
 function LetterByLetter({text,paused}:{text:string;paused:boolean}){const preference=useReducedMotion();const reduced=preference||paused;return <span aria-label={text}>{text.split('').map((char,i)=><motion.span aria-hidden="true" key={i} initial={{opacity:reduced?1:0}} animate={{opacity:1}} transition={{delay:reduced?0:i*.035}}>{char}</motion.span>)}</span>}
@@ -18,7 +19,7 @@ export default function App(){
  const replay=()=>{if(timer.current)clearTimeout(timer.current);setCount(null);setOpening(false);setScene(0)};
  const button=(text:string,action=next)=><button className="primary-button" onClick={action}>{text}<ArrowRight size={17}/></button>;
  return <MotionConfig reducedMotion={paused?'always':'user'}><div className={'app '+(paused?'motion-paused':'')} data-scene={scene}>
-  <div className="ambient-glow" aria-hidden="true"/>{!paused&&<Atmosphere fireworks={scene===5}/>}
+  <SceneDecor/><div className="ambient-glow" aria-hidden="true"/>{!paused&&<Atmosphere fireworks={scene===5}/>}
   <header className="site-header"><a className="wordmark" href="#invitation" onClick={e=>{e.preventDefault();replay()}} aria-label="Midnight, return to invitation"><Sparkles size={19} strokeWidth={1}/>midnight<span className="wordmark-dot">.</span></a><div className="header-right"><span className="edition">A NEW YEAR NOTE <span>·</span> {c.year}</span><button className="icon-button" onClick={()=>setPaused(!paused)} aria-label={paused?'Resume animations':'Pause animations'} aria-pressed={paused}>{paused?<Play size={15}/>:<Pause size={15}/>}</button></div></header>
   <main id="invitation"><AnimatePresence mode="wait"><motion.section key={scene} className={'scene scene-'+scene} initial={{opacity:0,y:reduced||paused?0:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduced||paused?0:-12}} transition={{duration:reduced||paused?0:.4}}>
    {scene===0?<><div className="intro-copy"><p className="eyebrow"><span/> A MOMENT, JUST FOR YOU</p><h1 ref={heading} tabIndex={-1}>{c.introTitle[0]}<br/><em>{c.introTitle[1]}</em></h1><p className="description">{c.introDescription}</p><button className="primary-button" onClick={open} disabled={opening}>{opening?'Opening your surprise...':'Open Your Surprise'}<ArrowRight size={17}/></button><p className="quiet-note"><Heart size={12}/> {c.openingMessage}</p></div><Envelope open={opening} paused={paused}/><div className="intro-footnote"><span>NO GRAND GESTURES.</span><span>Just a small thing, made with a lot of heart.</span><span className="tiny-star">✦</span></div></>:

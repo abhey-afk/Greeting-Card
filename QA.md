@@ -21,3 +21,12 @@ Limits:
 - Reduced-motion behavior was tested in Chrome; full assistive-technology auditing was not performed.
 
 The seven scenes are manually advanced so a recipient can read at her own pace.
+
+## Romantic UI refresh
+
+- Rebuilt successfully after the color and animation redesign.
+- All 7 browser tests passed again (1.1 minutes), across 360–1440px.
+- Additional 360×640 check: no horizontal overflow; opening button ends at 594px, inside the initial viewport.
+- Visually reviewed updated desktop/mobile intro, mobile letter, desktop revealed wishes, and short-screen mobile intro.
+- Added rose/lilac lighting, animated gradient lettering, floating envelope notes, pointer tilt, original botanical SVG, colored wish cards and multicolor firework trails.
+- No personal configuration fields changed.
