@@ -142,11 +142,13 @@ function YearModel() {
     const tween = gsap.fromTo(group.current.scale, { x: .55, y: .55, z: .55 }, { x: 1, y: 1, z: 1, duration: 2.5, ease: 'expo.out' });
     return () => { tween.kill(); };
   }, []);
-  useFrame(({ clock, viewport }) => {
+  const entrance = useRef(1.15);
+  useFrame(({ clock, viewport }, delta) => {
     if (!turning.current) return;
     const scale = Math.min(viewport.width / (dimensions.x * 1.06), viewport.height / (dimensions.y * 1.18));
     turning.current.scale.setScalar(scale);
-    turning.current.rotation.y = Math.sin(clock.elapsedTime * .32) * .10;
+    entrance.current *= Math.exp(-delta * 1.9);
+    turning.current.rotation.y = Math.sin(clock.elapsedTime * .32) * .10 - entrance.current;
     turning.current.rotation.x = Math.sin(clock.elapsedTime * .21) * .04;
   });
   return <group ref={turning}><group ref={group}><Center>

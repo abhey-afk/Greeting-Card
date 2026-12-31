@@ -1,42 +1,71 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, Sparkles, Moon, Pause, Play } from 'lucide-react';
-import { greetingConfig as c } from './config/greeting';
+import { ArrowLeft, FastForward, Pause, Play, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import Atmosphere from './components/Atmosphere';
 import SceneDecor from './components/SceneDecor';
 import SceneManager from './components/SceneManager';
 import WorldGate from './components/WorldGate';
 import ExperienceLoader from './components/ExperienceLoader';
+import { scanLength } from './components/EnvelopeScan';
+import { sceneLabels, sceneOrder, type EnvelopePhase, type SceneId } from './scenes/types';
+import { burstAt } from './utils/burst';
+import { setSound } from './utils/sound';
 
-const labels = ['The mystery', 'Enter the moment', 'Your name in light', 'The letter', 'Three wishes', 'New beginnings', 'One last thing'];
+const worlds: Partial<Record<SceneId, number>> = { hello: 0, envelope: 0, moment: 1, name: 2 };
+
 export default function App() {
-  const [chapter, setChapter] = useState(0), [opening, setOpening] = useState(false), [paused, setPaused] = useState(false);
-  const [transitioning, setTransitioning] = useState(false);
+  const [index, setIndex] = useState(0), [phase, setPhase] = useState<EnvelopePhase>('idle'), [paused, setPaused] = useState(false);
+  const [transitioning, setTransitioning] = useState(false), [run, setRun] = useState(0);
+  const [skip, setSkip] = useState(0), [busy, setBusy] = useState(false), [sound, updateSound] = useState(false), [revealed, setRevealed] = useState(false);
+  const chapter = sceneOrder[index];
   const reduced = useReducedMotion(), quiet = Boolean(reduced || paused);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const app = useRef<HTMLDivElement>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const clear = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; };
+  useEffect(() => clear, []);
   const go = useCallback((target: number) => {
-    const destination = Math.max(0, Math.min(6, target));
-    if (destination === chapter) return;
-    setTransitioning(true);
-    setChapter(destination);
+    clear();
+    const destination = Math.max(0, Math.min(sceneOrder.length - 1, target));
+    setPhase('idle');
+    if (destination === index) return;
+    setTransitioning(true); setBusy(false); setRevealed(false);
+    setIndex(destination);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [chapter]);
-  const next = useCallback(() => go(chapter + 1), [chapter, go]);
-  const open = useCallback(() => {
-    if (opening) return;
-    setOpening(true);
-    timer.current = setTimeout(() => { setOpening(false); go(1); }, quiet ? 0 : 1800);
-  }, [opening, quiet, go]);
+  }, [index]);
+  const openEnvelope = useCallback(() => {
+    if (phase !== 'idle') return;
+    if (quiet) { go(index + 1); return; }
+    setPhase('scan'); setBusy(true);
+    timer.current = setTimeout(() => {
+      setPhase('open');
+      timer.current = setTimeout(() => go(index + 1), 1800);
+    }, scanLength);
+  }, [phase, quiet, go, index]);
+  const next = useCallback(() => { if (chapter === 'envelope') openEnvelope(); else go(index + 1); }, [chapter, go, index, openEnvelope]);
   const replay = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    setOpening(false); go(0);
-  }, [go]);
+    go(0);
+    if (index === 0) setRun(value => value + 1);
+  }, [go, index]);
+  const requestSkip = useCallback(() => {
+    if (phase !== 'idle') { go(index + 1); return; }
+    setSkip(value => value + 1);
+  }, [phase, go, index]);
+  const onReveal = useCallback(() => setRevealed(true), []);
+  const toggleSound = () => updateSound(setSound(!sound));
+  useEffect(() => () => { setSound(false); }, []);
   useEffect(() => {
-    if (quiet || !matchMedia('(pointer: fine)').matches) return;
+    const visibility = () => { if (sound) setSound(!document.hidden); };
+    document.addEventListener('visibilitychange', visibility);
+    return () => document.removeEventListener('visibilitychange', visibility);
+  }, [sound]);
+  useEffect(() => {
     const target = app.current;
-    if (!target) return;
+    if (quiet || !target) return;
+    if (!matchMedia('(pointer: fine)').matches) {
+      const touch = (event: PointerEvent) => { if (!(event.target as Element).closest('button,a,.letter-paper')) burstAt(event.clientX, event.clientY); };
+      target.addEventListener('pointerdown', touch);
+      return () => target.removeEventListener('pointerdown', touch);
+    }
     let frame = 0, x = 50, y = 50;
     const move = (event: PointerEvent) => {
       x = event.clientX / innerWidth * 100; y = event.clientY / innerHeight * 100;
@@ -47,24 +76,29 @@ export default function App() {
     target.addEventListener('pointermove', move);
     return () => { target.removeEventListener('pointermove', move); cancelAnimationFrame(frame); };
   }, [quiet]);
-  return <MotionConfig reducedMotion={quiet ? 'always' : 'user'}><div ref={app} className={'app cinema ' + (quiet ? 'motion-paused ' : '') + (opening ? 'opening ' : '')} data-scene={chapter}>
-    <ExperienceLoader /><SceneDecor /><WorldGate chapter={chapter} quiet={quiet} />
-    {!paused && <Atmosphere fireworks={chapter === 5} calm={chapter === 3 || chapter === 6} burst={opening} />}
+  const dark = chapter === 'newyear' && !revealed && !quiet;
+  return <MotionConfig reducedMotion={quiet ? 'always' : 'user'}><div ref={app} className={'app cinema ' + (quiet ? 'motion-paused ' : '') + (phase === 'open' ? 'opening ' : '') + (dark ? 'lights-out' : '')} data-scene={chapter}>
+    <ExperienceLoader /><SceneDecor /><WorldGate chapter={worlds[chapter] ?? 4} quiet={quiet} />
+    {!paused && <Atmosphere fireworks={chapter === 'newyear' && revealed} calm={chapter === 'letter' || chapter === 'final'} burst={phase === 'open'} />}
     <div className="cursor-light" aria-hidden="true" /><div className="opening-flash" aria-hidden="true" />
+    {!quiet && index > 0 && <div className="scene-sweep" key={'sweep-' + index} aria-hidden="true" />}
     <header className="site-header">
-      <a className="wordmark" href="#invitation" onClick={event => { event.preventDefault(); replay(); }} aria-label="For you, return to invitation"><Sparkles size={19} strokeWidth={1} />for you<span className="wordmark-dot">.</span></a>
-      <div className="header-right"><span className="edition">A NEW YEAR NOTE <span>·</span> {c.year}</span>
+      <a className="wordmark" href="#invitation" onClick={event => { event.preventDefault(); replay(); }} aria-label="For you, return to the beginning"><Sparkles size={19} strokeWidth={1} />for you<span className="wordmark-dot">.</span></a>
+      <div className="header-right">
+        {busy && !quiet && <button className="skip-button" onClick={requestSkip}>Skip<FastForward size={13} /><span className="sr-only"> animation</span></button>}
+        <button className="icon-button" onClick={toggleSound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'} aria-pressed={sound}>{sound ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
         <button className="icon-button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Resume animations' : 'Pause animations'} aria-pressed={paused}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>
       </div>
     </header>
     <main id="invitation"><AnimatePresence mode="wait">
-      <motion.div key={chapter} className="chapter-shell" inert={transitioning} initial="initial" animate="enter" exit="exit" variants={{ initial: { opacity: 0 }, enter: { opacity: 1 }, exit: { opacity: 0 } }} onAnimationComplete={phase => { if (phase === 'enter') setTransitioning(false); }} transition={{ duration: quiet ? 0 : .35 }}>
-        <SceneManager chapter={chapter} quiet={quiet} next={chapter === 0 ? open : next} opening={opening} replay={replay} />
+      <motion.div key={chapter + run} className="chapter-shell" inert={transitioning} initial="initial" animate="enter" exit="exit" variants={{ initial: { opacity: 0 }, enter: { opacity: 1 }, exit: { opacity: 0 } }} onAnimationComplete={stage => { if (stage === 'enter') setTransitioning(false); }} transition={{ duration: quiet ? 0 : .35 }}>
+        <SceneManager chapter={chapter} quiet={quiet} next={next} replay={replay} skip={skip} requestSkip={requestSkip} setBusy={setBusy} phase={phase} onReveal={onReveal} />
       </motion.div>
     </AnimatePresence></main>
-    <footer className="site-footer"><div className="footer-caption"><Moon size={12} /><span>A LITTLE NEW YEAR MAGIC</span></div>
-      <div className="scene-progress" aria-label={'Chapter ' + (chapter + 1) + ' of 7: ' + labels[chapter]}>{labels.map((label, i) => <span key={label} className={i === chapter ? 'active' : i < chapter ? 'complete' : ''} />)}<span className="scene-count">0{chapter + 1} / 07</span></div>
-      <div className="footer-end">{chapter > 0 ? <button className="back-button" onClick={() => go(chapter - 1)}><ArrowLeft size={13} />Back</button> : <span>TAKE YOUR TIME. THIS IS YOUR MOMENT.</span>}</div>
+    <footer className="site-footer">
+      <div className="footer-side">{index > 0 && <button className="back-button" onClick={() => go(index - 1)}><ArrowLeft size={13} />Back</button>}</div>
+      <div className="scene-progress" role="img" aria-label={'Chapter ' + (index + 1) + ' of ' + sceneOrder.length + ': ' + sceneLabels[chapter]}>{sceneOrder.map((id, i) => <span key={id} className={i === index ? 'active' : i < index ? 'complete' : ''} />)}</div>
+      <div className="footer-side footer-restart">{index > 0 && <button className="back-button" onClick={replay}><RotateCcw size={12} />Restart</button>}</div>
     </footer>
   </div></MotionConfig>;
 }

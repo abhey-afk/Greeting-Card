@@ -4,6 +4,8 @@ import { Plus, Minus } from 'lucide-react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import gsap from 'gsap';
 import { greetingConfig as config } from '../config/greeting';
+import { burstFrom } from '../utils/burst';
+import { play } from '../utils/sound';
 
 function WishArt({ index }: { index: number }) {
   return <div className={'wish-art wish-art-' + index} aria-hidden="true">
@@ -13,7 +15,7 @@ function WishArt({ index }: { index: number }) {
   </div>;
 }
 
-function WishCard({ index, quiet }: { index: number; quiet: boolean }) {
+function WishCard({ index, quiet, onOpen }: { index: number; quiet: boolean; onOpen?: (index: number) => void }) {
   const [active, setActive] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   const x = useMotionValue(0), y = useMotionValue(0);
@@ -24,7 +26,8 @@ function WishCard({ index, quiet }: { index: number; quiet: boolean }) {
     if (quiet || !active) return;
     const context = gsap.context(() => {
       gsap.timeline().fromTo('.wish-message', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .55, ease: 'power2.out' })
-        .fromTo('.wish-art', { scale: .9 }, { scale: 1, duration: .8, ease: 'back.out(1.4)' }, 0);
+        .fromTo('.wish-art', [{ scale: .3, rotate: -90 }, { y: 45, scale: .8 }, { scaleX: .2 }][index], [
+          { scale: 1, rotate: 0, duration: 1.1, ease: 'elastic.out(1,.55)' }, { y: 0, scale: 1, duration: .8, ease: 'back.out(2.2)' }, { scaleX: 1, duration: 1.2, ease: 'power2.out' }][index], 0);
     }, ref);
     return () => context.revert();
   }, [active, quiet]);
@@ -37,12 +40,12 @@ function WishCard({ index, quiet }: { index: number; quiet: boolean }) {
   return <div className="wish-entry"><motion.button ref={ref} className={'wish-card ' + (active ? 'revealed' : '')}
     style={{ rotateX: quiet ? 0 : rotateX, rotateY: quiet ? 0 : rotateY }} whileTap={{ scale: .98 }}
     onPointerMove={tilt} onPointerLeave={() => { x.set(0); y.set(0); }}
-    onClick={() => setActive(!active)} aria-expanded={active} aria-controls={'wish-' + index}>
-    <span className="wish-number">WISH 0{index + 1}</span><WishArt index={index} />
+    onClick={() => { if (!active) { onOpen?.(index); burstFrom(ref.current); play('chime'); } else play('pop'); setActive(!active); }} aria-expanded={active} aria-controls={'wish-' + index}>
+    <span className="wish-number">WISH 0{index + 1} · {wish.label}</span><WishArt index={index} />
     <h2>{wish.title}</h2><span className="wish-copy wish-message" id={'wish-' + index}>{active ? wish.message : 'A little wish, waiting to be opened.'}</span>
     <span className="wish-action">{active ? 'Close wish' : 'Unwrap this wish'}{active ? <Minus size={14} /> : <Plus size={14} />}</span>
   </motion.button></div>;
 }
-export default function WishCards({ quiet = false }: { quiet?: boolean }) {
-  return <div className="wish-grid">{config.wishes.map((wish, i) => <WishCard key={wish.title} index={i} quiet={quiet} />)}</div>;
+export default function WishCards({ quiet = false, onOpen }: { quiet?: boolean; onOpen?: (index: number) => void }) {
+  return <div className="wish-grid">{config.wishes.map((wish, i) => <WishCard key={wish.title} index={i} quiet={quiet} onOpen={onOpen} />)}</div>;
 }

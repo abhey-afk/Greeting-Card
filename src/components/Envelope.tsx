@@ -36,7 +36,7 @@ export default function Envelope({ open, paused }: { open: boolean; paused: bool
           transition={{ duration: reduced ? 0 : open ? .8 : 5, repeat: open || reduced ? 0 : Infinity }}>
           <div className="envelope-back" />
           <motion.div className="envelope-note"
-            animate={{ y: open ? -115 : -12, opacity: open ? 1 : .9 }}
+            animate={{ y: open ? -115 : -12, opacity: open ? 1 : .9, rotateX: open ? [-55, 8, 0] : 0 }}
             transition={{ duration: reduced ? 0 : .85, delay: reduced ? 0 : .25 }}>
             <span>just for you</span><Heart size={22} strokeWidth={1} />
           </motion.div>

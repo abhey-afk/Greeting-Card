@@ -10,6 +10,7 @@
     "test": "playwright test"
   },
   "dependencies": {
+    "@fontsource/caveat": "^6.0.2",
     "@fontsource/cormorant-garamond": "^5.2.0",
     "@fontsource/manrope": "^5.2.0",
     "@react-three/drei": "^10.7.9",

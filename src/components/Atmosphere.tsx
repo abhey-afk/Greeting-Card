@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { FireworksPool } from '../animations/FireworksPool';
+import { burstEvent, type BurstDetail } from '../utils/burst';
+import { play } from '../utils/sound';
 
 export default function Atmosphere({ fireworks = false, calm = false, burst = false }: { fireworks?: boolean; calm?: boolean; burst?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -10,7 +12,7 @@ export default function Atmosphere({ fireworks = false, calm = false, burst = fa
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let width = 0, height = 0, frame = 0, last = 0, elapsed = 0, nextBurst = .7, secondaryAt = 0;
+    let width = 0, height = 0, frame = 0, last = 0, elapsed = 0, nextBurst = .15, secondaryAt = 0;
     let secondaryX = 0, secondaryY = 0, burstDone = false, pattern = 0;
     const stars = Array.from({ length: calm ? 24 : 65 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + .3, phase: Math.random() * 6 }));
     const pool = new FireworksPool();
@@ -28,11 +30,11 @@ export default function Atmosphere({ fireworks = false, calm = false, burst = fa
         ctx.fillStyle = '#f6d3ad';
         ctx.beginPath(); ctx.arc(star.x * width, ((star.y - elapsed * (calm ? .002 : .005)) % 1 + 1) % 1 * height, star.r, 0, Math.PI * 2); ctx.fill();
       }
-      if (burst && !burstDone && !reduced && elapsed > .5) { pool.burst(width * (width > 640 ? .72 : .5), height * .5, 0, width < 650, 0); burstDone = true; }
+      if (burst && !burstDone && !reduced && elapsed > .5) { const x = width * (width > 640 ? .72 : .5); pool.burst(x, height * .5, 0, width < 650, 0); pool.petals(x, height * .5, 26); play('chime'); burstDone = true; }
       if (fireworks && !reduced && elapsed > nextBurst) {
-        nextBurst = elapsed + 1.05;
+        nextBurst = elapsed + (pattern < 5 ? .38 : 1.1);
         const x = width * (.12 + Math.random() * .76), y = height * (.12 + Math.random() * .35);
-        pool.burst(x, y, pattern++ % 3, width < 650);
+        pool.burst(x, y, pattern++ % 4, width < 650); if (pattern % 3 === 0) pool.petals(x, y, 8); if (pattern < 9) play('boom');
         secondaryX = x; secondaryY = y; secondaryAt = elapsed + .65;
       }
       if (secondaryAt && elapsed > secondaryAt) {
@@ -43,9 +45,15 @@ export default function Atmosphere({ fireworks = false, calm = false, burst = fa
     };
     const visibility = () => { cancelAnimationFrame(frame); last = 0; if (!document.hidden) frame = requestAnimationFrame(draw); };
     const onResize = () => { resize(); if (reduced) draw(performance.now()); };
+    const onBurst = (event: Event) => {
+      if (reduced) return;
+      const { x, y, kind } = (event as CustomEvent<BurstDetail>).detail;
+      if (kind === 'confetti') pool.confetti(x, y); else if (kind === 'petals') pool.petals(x, y); else pool.sparkle(x, y);
+    };
+    window.addEventListener(burstEvent, onBurst);
     resize(); frame = requestAnimationFrame(draw);
     window.addEventListener('resize', onResize); document.addEventListener('visibilitychange', visibility);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', visibility); };
+    return () => { cancelAnimationFrame(frame); window.removeEventListener(burstEvent, onBurst); window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', visibility); };
   }, [fireworks, calm, reduced, burst]);
   return <><canvas ref={ref} className="atmosphere" aria-hidden="true" />
     <div className={'petals ' + (calm ? 'petals-calm' : '')} aria-hidden="true">{Array.from({ length: calm ? 3 : 7 }, (_, i) =>

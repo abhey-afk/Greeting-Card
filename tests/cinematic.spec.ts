@@ -1,26 +1,26 @@
 import { test, expect } from '@playwright/test';
+import { at, button, walkTo } from './journey';
 
 test('native scroll pin releases on chapter change and replay', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open Your Surprise' }).click();
+  await walkTo(page, 'moment');
   await expect(page.locator('.pin-spacer')).toHaveCount(1);
   await page.mouse.wheel(0, 300);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
-  await page.getByRole('button', { name: 'There’s more' }).click();
-  await expect(page.locator('.scene-2')).toBeVisible();
+  await button(page, 'There’s more').click();
+  await at(page, 'name');
   await expect(page.locator('.pin-spacer')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await page.getByRole('link').click();
-  await expect(page.locator('.scene-0')).toBeVisible();
-  await expect(page.locator('.pin-spacer')).toHaveCount(0);
+  await button(page, 'Restart').click();
+  await at(page, 'hello');
 });
 
 test('entire experience survives unavailable WebGL', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type: string, ...args: unknown[]) {
-      if (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') return null;
+      if (type.includes('webgl')) return null;
       return original.apply(this, [type, ...args] as Parameters<typeof original>);
     } as typeof original;
   });
@@ -29,17 +29,11 @@ test('entire experience survives unavailable WebGL', async ({ page }) => {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await expect(page.locator('[data-renderer="webgl"]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Open Your Surprise' }).click();
-  await page.getByRole('button', { name: 'There’s more' }).click();
-  await page.getByRole('button', { name: 'A letter for you' }).click();
-  await page.getByRole('button', { name: 'I have three wishes for you' }).click();
-  await page.getByRole('button', { name: /Happiness/ }).click();
-  await page.getByRole('button', { name: 'Step into 2027' }).click();
-  await expect(page.locator('.scene-5')).toBeVisible();
-  await expect(page.locator('.year')).toHaveCSS('opacity', '1');
-  await page.getByRole('button', { name: 'One last thing', exact: true }).click();
-  await page.getByRole('button', { name: 'Experience Again' }).click();
-  await expect(page.locator('.scene-0')).toBeVisible();
+  await walkTo(page, 'newyear');
+  await expect(page.locator('.year')).toHaveCSS('opacity', '1', { timeout: 10000 });
+  await button(page, 'One last thing').click();
+  await button(page, 'Experience Again').click();
+  await at(page, 'hello');
   expect(errors).toEqual([]);
 });
 
@@ -50,30 +44,63 @@ test('WebGL context loss keeps navigation available', async ({ page }) => {
   await world.locator('canvas').evaluate(canvas => canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
   await expect(page.locator('.world-canvas')).toHaveCount(0);
   await expect(page.locator('[data-renderer="fallback"]')).toBeVisible();
-  await page.getByRole('button', { name: 'Open Your Surprise' }).click();
-  await expect(page.locator('.scene-1')).toBeVisible();
-  await page.getByRole('button', { name: 'There’s more' }).click();
-  await expect(page.locator('.scene-2')).toBeVisible();
+  await walkTo(page, 'name');
 });
 
 test('lite mode and motion pause retain readable content', async ({ page }) => {
   await page.goto('/?quality=lite');
-  await page.getByRole('button', { name: 'Pause animations' }).click();
+  await button(page, 'Pause animations').click();
   await expect(page.locator('canvas')).toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.getByRole('button', { name: 'Open Your Surprise' }).click();
-  await page.getByRole('button', { name: 'There’s more' }).click();
+  await expect(page.getByText('Wait... did I open the right surprise?')).toBeVisible();
+  await walkTo(page, 'name');
   await expect(page.locator('.kinetic-letter').first()).toHaveCSS('opacity', '1');
-  await page.getByRole('button', { name: 'Resume animations' }).click();
+  await button(page, 'Resume animations').click();
   await expect(page.locator('[data-renderer="webgl"]')).toHaveCount(0);
+});
+
+test('restarting mid-opening cancels the pending chapter change', async ({ page }) => {
+  await page.goto('/?quality=lite');
+  await walkTo(page, 'envelope');
+  await button(page, 'Open Your Surprise').click();
+  await button(page, 'Restart').click();
+  await at(page, 'hello');
+  await page.waitForTimeout(5500);
+  await expect(page.locator('.app')).toHaveAttribute('data-scene', 'hello');
+});
+
+test('easter eggs, sound and sharing respond', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { (window as unknown as { copied: string }).copied = text; } } });
+  });
+  await page.goto('/?quality=lite');
+  await button(page, 'Turn sound on').click();
+  await expect(button(page, 'Turn sound off')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Turn sound off').click();
+  await expect(button(page, 'Turn sound on')).toHaveAttribute('aria-pressed', 'false');
+  await walkTo(page, 'envelope');
+  await button(page, 'A tiny sleeping star').click();
+  await expect(page.getByText('zzz... five more minutes...')).toBeVisible();
+  await button(page, 'Open Your Surprise').click();
+  await button(page, 'Skip animation').click();
+  await button(page, 'There’s more').click();
+  for (const line of ['Hi.', 'Oh, hello again.', "You're really committed to this.", "Fine. Here's a tiny sparkle."]) {
+    await button(page, 'A decorative star').click();
+    await expect(page.getByText(line, { exact: true })).toBeVisible();
+  }
+  for (const name of ['Keep going', 'Continue', 'A letter for you', 'I have three wishes for you', 'One tiny mission', 'Skip the mission', 'One last thing']) await button(page, name).click({ timeout: 12000 });
+  for (let i = 0; i < 3; i++) await button(page, 'A glowing heart').click();
+  await expect(page.getByText("Secret unlocked: You're awesome.")).toBeVisible();
+  await button(page, 'Share this surprise').click();
+  await expect(page.getByText('Link copied. Pass the magic on.')).toBeVisible();
+  const copied = await page.evaluate(() => (window as unknown as { copied: string }).copied);
+  expect(copied).not.toMatch(/mehak|akash/i);
 });
 
 test('tilted wish cards stay clickable across their whole surface', async ({ page }) => {
   await page.goto('/?quality=lite');
-  await page.getByRole('button', { name: 'Open Your Surprise' }).click();
-  for (const name of ['There’s more', 'A letter for you', 'I have three wishes for you']) await page.getByRole('button', { name }).click();
+  await walkTo(page, 'wishes');
   const card = page.locator('.wish-card').nth(1);
-  await expect(card).toBeVisible();
   await page.waitForTimeout(2000);
   await card.scrollIntoViewIfNeeded();
   const missed = await card.evaluate((element: HTMLElement) => {
